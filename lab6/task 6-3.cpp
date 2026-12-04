@@ -1,0 +1,37 @@
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<std::vector<int>> matrix = {
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 9}
+    };
+
+    int rows = matrix.size();
+    int cols = matrix[0].size();
+
+    std::vector<std::vector<int>> transposed(cols,
+                                std::vector<int>(rows));
+
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < cols; ++j) {
+            transposed[j][i] = matrix[i][j];
+        }
+    }
+
+    // Output
+    std::cout << "Original matrix:\n";
+    for (const auto& row : matrix) {
+        for (int x : row) std::cout << x << " ";
+        std::cout << "\n";
+    }
+
+    std::cout << "\nTransposed matrix:\n";
+    for (const auto& row : transposed) {
+        for (int x : row) std::cout << x << " ";
+        std::cout << "\n";
+    }
+
+    return 0;
+}
