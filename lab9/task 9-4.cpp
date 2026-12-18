@@ -1,64 +1,56 @@
 #include <iostream>
-#include <ranges>
-#include <windows.h>
+#include <map>
+#include <vector>
 #include <string>
+#include <algorithm>
 #include <sstream>
 
-using namespace std;
-
-// Функция безопасного ввода целого числа
-int input_number(string message) {
-    string input;
-    int number;
-    char extra;
-
-    while (true) {
-        cout << message;
-        getline(cin, input);
-
-        stringstream ss(input);
-
-        // Проверка, что введено только целое число
-        if (ss >> number && !(ss >> extra)) {
-            return number;
-        }
-
-        cout << "Ошибка! Введите целое число." << endl;
-    }
-}
-
-// Генератор четных чисел
-auto even_generator(int a, int b) {
-    return views::iota((long long)a, (long long)b + 1)
-        | views::filter([](long long x) {
-            return x % 2 == 0;
-        });
-}
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 int main() {
-    // Поддержка русского языка
-    SetConsoleCP(CP_UTF8);
+#ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
 
-    int a, b;
+    std::string line;
+    std::string word;
 
-    a = input_number("Введите начало диапазона: ");
-    b = input_number("Введите конец диапазона: ");
+    // Словарь для хранения групп анаграмм
+    std::map<std::string, std::vector<std::string>> groups;
 
-    // Проверка корректности диапазона
-    if (a > b) {
-        cout << "Ошибка: неверный диапазон!" << endl;
+    std::cout << "Введите слова через пробел: ";
+    std::getline(std::cin, line);
+
+    std::istringstream iss(line);
+
+    // Обработка каждого слова
+    while (iss >> word) {
+        std::string key = word;
+
+        // Сортируем буквы для получения ключа
+        std::sort(key.begin(), key.end());
+
+        // Добавляем слово в соответствующую группу
+        groups[key].push_back(word);
+    }
+
+    if (groups.empty()) {
+        std::cout << "Ошибка: список слов пуст.\n";
         return 1;
     }
 
-    cout << "Четные числа: ";
+    // Вывод групп анаграмм
+    std::cout << "\nГруппы анаграмм:\n";
 
-    // Получение чисел из генератора
-    for (auto x : even_generator(a, b)) {
-        cout << x << " ";
+    for (const auto& [key, words] : groups) {
+        for (const auto& w : words) {
+            std::cout << w << " ";
+        }
+        std::cout << "\n";
     }
-
-    cout << endl;
 
     return 0;
 }
